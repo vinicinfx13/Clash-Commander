@@ -1,5 +1,9 @@
 name: Build APK with Voice Model
 on: [push, workflow_dispatch]
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,12 +31,12 @@ jobs:
           mkdir -p app/src/main/assets
           wget https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx -O app/src/main/assets/silero_vad.onnx
           
-          # 3. Bibliotecas JNI (o problema anterior)
+          # 3. Bibliotecas JNI (Resolvendo o erro do script anterior)
           mkdir -p app/src/main/jniLibs/arm64-v8a
           wget https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.23/sherpa-onnx-v1.12.23-android.tar.bz2
           tar xvf sherpa-onnx-v1.12.23-android.tar.bz2
           
-          # Copia TODOS os arquivos .so encontrados na pasta arm64-v8a
+          # O comando mágico que acha os .so em qualquer subpasta e copia pro lugar certo
           find . -name "*.so" -path "*/arm64-v8a/*" -exec cp {} app/src/main/jniLibs/arm64-v8a/ \;
           
           # Limpa os arquivos temporários
@@ -44,8 +48,9 @@ jobs:
       - name: Build with Gradle
         run: chmod +x gradlew && ./gradlew assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Create Release and Upload APK
+        uses: softprops/action-gh-release@v2
         with:
-          name: ClashCommander-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          tag_name: "v1.0-${{ github.run_number }}"
+          name: "Clash Commander Build ${{ github.run_number }}"
+          files: app/build/outputs/apk/debug/app-debug.apk
