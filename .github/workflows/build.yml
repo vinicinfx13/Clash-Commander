@@ -14,8 +14,29 @@ jobs:
 
       - name: Download and extract Sherpa-ONNX model
         run: |
-          chmod +x ./scripts/bootstrap_sherpa_deps.sh
-          ./scripts/bootstrap_sherpa_deps.sh
+          # 1. Modelo Zipformer (STT)
+          mkdir -p app/src/main/assets/sherpa-onnx-zipformer-en-2023-04-01
+          cd app/src/main/assets/sherpa-onnx-zipformer-en-2023-04-01
+          wget https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-en-2023-04-01.tar.bz2
+          tar xvf sherpa-onnx-zipformer-en-2023-04-01.tar.bz2
+          mv sherpa-onnx-zipformer-en-2023-04-01/* .
+          rm -rf sherpa-onnx-zipformer-en-2023-04-01 sherpa-onnx-zipformer-en-2023-04-01.tar.bz2
+          cd $GITHUB_WORKSPACE
+          
+          # 2. Silero VAD
+          mkdir -p app/src/main/assets
+          wget https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx -O app/src/main/assets/silero_vad.onnx
+          
+          # 3. Bibliotecas JNI (o problema anterior)
+          mkdir -p app/src/main/jniLibs/arm64-v8a
+          wget https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.23/sherpa-onnx-v1.12.23-android.tar.bz2
+          tar xvf sherpa-onnx-v1.12.23-android.tar.bz2
+          
+          # Copia TODOS os arquivos .so encontrados na pasta arm64-v8a
+          find . -name "*.so" -path "*/arm64-v8a/*" -exec cp {} app/src/main/jniLibs/arm64-v8a/ \;
+          
+          # Limpa os arquivos temporários
+          rm -rf sherpa-onnx-v1.12.23-android sherpa-onnx-v1.12.23-android.tar.bz2
 
       - name: Create local.properties
         run: echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" > local.properties
