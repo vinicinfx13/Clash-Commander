@@ -14,13 +14,8 @@ jobs:
 
       - name: Download and extract Sherpa-ONNX model
         run: |
-          mkdir -p app/src/main/assets/
-          cd app/src/main/assets/
-          wget https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20.tar.bz2
-          tar xvf sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20.tar.bz2
-          rm sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20.tar.bz2
-          mv sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20/* .
-          rm -rf sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20
+          chmod +x ./scripts/bootstrap_sherpa_deps.sh
+          ./scripts/bootstrap_sherpa_deps.sh
 
       - name: Create local.properties
         run: echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" > local.properties
